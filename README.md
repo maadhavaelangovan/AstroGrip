@@ -1,5 +1,9 @@
 # AstroGrip — The Solar System in Your Hands
 
+**[Launch AstroGrip](https://astrogrip.onrender.com)** · [Source code](https://github.com/maadhavaelangovan/AstroGrip) · [v0.1.0 release](https://github.com/maadhavaelangovan/AstroGrip/releases/tag/v0.1.0)
+
+The public demo is hosted on Render’s free tier. After inactivity, the first visit may take 50 seconds or longer while the service starts.
+
 An interactive 3D solar system explorer powered by computer vision and generative AI. Explore celestial bodies with natural hand gestures or traditional mouse and keyboard controls, discover astronomy facts, and ask questions through an integrated AI guide.
 
 ![AstroGrip hand tracking and solar system](docs/screenshots/hand-tracking.png)
@@ -181,8 +185,8 @@ After the initial Google AI Studio prototype, the project was refined through it
 
 - Resolved incompatible Vite and esbuild dependencies and removed redundant AI Studio metadata.
 - Introduced dynamic loading of MediaPipe to separate the vision runtime from the main bundle.
-- Added server-side input validation, generic public error responses and a local per-IP limit of 10 AI endpoint requests per minute.
-- Made the Gemini model configurable and enabled limited SDK retries for HTTP 503 responses.
+- Added server-side input validation, generic public error responses and a per-IP limit of 5 AI endpoint requests per minute.
+- Made the Gemini model configurable and added one explicit retry for HTTP 503 responses, counting each attempt against the application quota.
 - Improved fallback messages and verified recovery after a simulated network failure.
 - Added a production startup command, camera stream cleanup and responsive mobile controls.
 
@@ -195,17 +199,31 @@ After the initial Google AI Studio prototype, the project was refined through it
 
 MediaPipe was separated into a 134.42 kB minified chunk, reducing the main bundle by approximately **13.8%** at that stage. This is a bundle-size comparison, not a measured reduction in page-load time or total transferred JavaScript. Subsequent UI changes slightly increased the main bundle size.
 
+## Live deployment and API protection
+
+The public demo runs on Render in Singapore using a Node.js/Express web service with HTTPS. The Gemini key is stored as a server-side environment variable, not in the repository.
+
+| Application safeguard | Limit |
+| --- | --- |
+| Per-IP AI endpoint requests | 5 per minute |
+| Global Gemini attempts | 10 per rolling minute |
+| Global Gemini attempts | 400 per rolling 24 hours |
+| Attempts per question | 2 (one retry on HTTP 503) |
+| Maximum output tokens per attempt | 512 |
+
+These are in-memory, per-process safeguards. Restarts and free-tier spin-downs reset the counters; they do not guarantee provider quota or spending limits. Gemini quota errors and service failures trigger built-in answers.
+
 ## Testing and limitations
 
 Local checks have included TypeScript compilation, production builds, webcam and gesture controls, camera toggling, live Gemini requests, invalid API requests, rate limiting, simulated network failures and responsive layout inspection using Chrome's iPhone 16 emulation.
 
 - The remaining large-bundle warning is non-blocking for this graphics-intensive application.
-- Actual mobile hardware, advanced touchscreen gestures and automatic retry during a real HTTP 503 have not been comprehensively tested.
+- Actual mobile hardware and advanced touchscreen gestures have not been comprehensively tested. A retry during HTTP 503 was observed locally, but global quota enforcement and deployed proxy/IP handling have not been comprehensively tested.
 - Hand tracking depends on lighting, camera quality, browser support and device performance.
 - Planet sizes and distances are simplified for education. Orbits are shown as circles; the visualization is not a precision orbital simulator.
 - Astronomy facts, especially moon counts, can become outdated. AI-generated answers may contain inaccuracies.
 - Built-in answers are limited to predefined facts; the entire application is not guaranteed to work offline from a cold start.
-- Per-IP rate limiting is not a global quota or billing safeguard. Public deployment requires additional consideration of API budgets, proxy configuration and abuse protection.
+- Public AI availability depends on shared provider quotas and service availability. Application counters are not a billing safeguard; keep billing disabled if avoiding API charges.
 
 ## Acknowledgements
 
@@ -215,6 +233,4 @@ Built using [Three.js](https://threejs.org/), [MediaPipe](https://ai.google.dev/
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
-Third-party libraries and assets remain subject to their respective licenses.
+This project is licensed under the [MIT License](LICENSE). Third-party libraries and assets remain subject to their respective licenses.
