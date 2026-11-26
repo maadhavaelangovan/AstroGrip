@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #05070c;
+    font-family: var(--font-sans);
+    color: #f1f5f9;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.planet-label {
+  pointer-events: none;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(241, 245, 249, 0.92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(7, 10, 18, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  transform: translate(-50%, -140%);
+  transition: opacity 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.planet-label--selected {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(18, 14, 8, 0.85);
+}
+
+.planet-label--moon {
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(203, 213, 225, 0.85);
+}
+
+/* Custom slim dark scrollbar for info/controls panels */
+.astro-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.astro-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.astro-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+.astro-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.5);
+}
+
+
+/* Keep desktop HUD unchanged; use compact, non-overlapping controls on phones. */
+.astro-mobile-toolbar,
+.astro-mobile-details-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .astro-toolbar {
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    transform: none;
+    translate: none;
+    gap: 4px;
+    z-index: 25;
+  }
+
+  .astro-toolbar > div:first-child {
+    min-height: 28px;
+    font-size: 10px;
+    line-height: 14px;
+  }
+
+  .astro-mobile-toolbar {
+    display: flex;
+    width: 100%;
+    justify-content: space-evenly;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    background: #0b101b;
+  }
+
+  .astro-mobile-toolbar button {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    color: #e2e8f0;
+  }
+
+  .astro-mobile-toolbar button[aria-pressed="true"],
+  .astro-mobile-toolbar button[aria-expanded="true"] {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+  }
+
+  .astro-scene-settings {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    margin-bottom: 6px;
+    max-height: 40dvh;
+    overflow-y: auto;
+    background: #0b101b;
+  }
+
+  .astro-scene-settings.astro-settings-open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .astro-scene-settings button {
+    justify-content: center;
+    min-height: 40px;
+    white-space: normal;
+  }
+
+  .astro-scene-settings [data-setting="webcam"],
+  .astro-scene-settings [data-setting="hide-hud"] {
+    display: none;
+  }
+
+  .astro-controls {
+    left: 8px;
+    top: 72px;
+  }
+
+  .astro-controls-expanded {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 180px);
+    background: #0b101b;
+  }
+
+  #root:has(.astro-info-panel) .astro-controls {
+    display: none;
+  }
+
+  .astro-info-panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(108px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 42dvh;
+    padding: 12px;
+    background: #0b101b;
+    overscroll-behavior: contain;
+  }
+
+  .astro-mobile-details-toggle {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    margin-top: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fcd34d;
+    font-size: 12px;
+  }
+
+  .astro-details-collapsed {
+    display: none;
+  }
+
+  .astro-info-panel input {
+    font-size: 16px;
+  }
+
+  .astro-webcam {
+    top: 72px;
+    bottom: auto;
+    right: 8px;
+    width: 104px;
+  }
+
+  .astro-onboarding {
+    overflow-y: auto;
+    align-items: flex-start;
+  }
+
+  .astro-onboarding > div {
+    margin-block: auto;
+  }
+}
